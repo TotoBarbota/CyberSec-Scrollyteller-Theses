@@ -1,56 +1,88 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Section } from '../../components/ui/Section';
-import { Heading, Body } from '../../components/ui/Text';
-import { THEME } from '../../styles/theme';
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { Section } from "../../components/ui/Section";
+import { THEME } from "../../styles/theme";
+import { BootBackground } from "./BootBackground";
 
-export function BootSequence() {
-    const [bootStep, setBootStep] = useState(0);
+interface BootSequenceProps {
+  onStart?: () => void;
+}
 
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setBootStep(prev => (prev < 5 ? prev + 1 : prev));
-        }, 600);
-        return () => clearInterval(timer);
-    }, []);
+export function BootSequence({ onStart }: BootSequenceProps) {
+  const [progress, setProgress] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"],
+  });
+  const backgroundOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.15, 0.85, 1],
+    [0, 1, 1, 0]
+  );
 
-    return (
-        <Section themeColor={THEME.colors.modules.boot} className="bg-black">
-            <div className="flex flex-col items-center justify-center text-center space-y-8 z-10">
-                <div className="h-32 flex flex-col justify-end font-mono text-xs md:text-sm text-gray-500 mb-4 space-y-1 text-left w-full max-w-md mx-auto opacity-70">
-                    {bootStep >= 0 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>&gt; INITIALIZING KERNEL... OK</motion.div>}
-                    {bootStep >= 1 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>&gt; LOADING MODULES... OK</motion.div>}
-                    {bootStep >= 2 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>&gt; ESTABLISHING SECURE CONNECTION... OK</motion.div>}
-                    {bootStep >= 3 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>&gt; MOUNTING FILESYSTEM... OK</motion.div>}
-                    {bootStep >= 4 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-green-500">&gt; SYSTEM READY</motion.div>}
-                </div>
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setProgress((prev) => Math.min(100, prev + 3));
+    }, 80);
+    return () => clearInterval(timer);
+  }, []);
 
-                {bootStep >= 5 && (
-                    <>
-                        <Heading delay={0.2} className="text-white">
-                            SYSTEM <span className="text-gray-500">ONLINE</span>
-                        </Heading>
+  const ready = progress >= 100;
 
-                        <Body delay={0.4}>
-                            Welcome to the digital infrastructure.
-                            <br />
-                            Scroll to begin the diagnostic.
-                        </Body>
+  return (
+    <Section
+      themeColor={THEME.colors.modules.boot}
+      className="relative overflow-hidden"
+      disableAnimation
+    >
+      <div ref={containerRef} className="relative w-full">
+        <motion.div
+          className="fixed inset-0 -z-10 pointer-events-none"
+          style={{ opacity: backgroundOpacity }}
+        >
+          <BootBackground />
+        </motion.div>
 
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 1.5, duration: 1 }}
-                            className="absolute bottom-12"
-                        >
-                            <div className="flex flex-col items-center gap-2">
-                                <span className="text-[10px] font-mono text-gray-600 tracking-widest uppercase">Scroll</span>
-                                <div className="w-px h-12 bg-gradient-to-b from-transparent via-white/50 to-transparent" />
-                            </div>
-                        </motion.div>
-                    </>
-                )}
-            </div>
-        </Section>
-    );
+        <div className="relative z-10 w-full max-w-xl mx-auto space-y-6 text-center">
+          <p className="text-[10px] font-mono uppercase tracking-[0.28em] text-gray-500">
+            Loading
+          </p>
+
+          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+            <motion.div
+              className="h-full rounded-full bg-gradient-to-r from-[var(--color-primary,#129934)] via-[var(--color-cyan,#00ffff)] to-[var(--color-accent,#ff0055)]"
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            />
+          </div>
+          <div className="text-xs font-mono text-gray-500">
+            {Math.round(progress)}%
+          </div>
+
+          <AnimatePresence>
+            {ready && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+                onClick={onStart}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2 text-xs font-mono uppercase tracking-[0.22em] text-white hover:border-white/30 hover:bg-white/10 transition"
+              >
+                <span className="h-2 w-2 rounded-full bg-[var(--color-cyan,#00ffff)] animate-pulse" />
+                Start from the beginning
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </Section>
+  );
 }

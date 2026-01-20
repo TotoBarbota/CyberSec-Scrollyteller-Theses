@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+:root {
+  --background: #050505;
+  --foreground: #ffffff;
+  
+  /* Module Colors */
+  --color-module-0: #ffffff; /* Boot */
+  --color-module-1: #4F46E5; /* Infrastructure (Indigo) */
+  --color-module-2: #F97316; /* Vectors (Orange) */
+  --color-module-3: #DC2626; /* Exploit (Red) */
+  --color-module-4: #8B5CF6; /* Human Error (Purple) */
+  --color-module-5: #10B981; /* Protocols (Emerald) */
+  --color-module-6: #F59E0B; /* System Secure (Gold) */
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sharp UI Utils */
+.sharp-border {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0px;
+}
+
+.glass-panel {
+  background: rgba(5, 5, 5, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
